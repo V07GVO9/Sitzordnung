@@ -58,9 +58,31 @@ interface Row {
       <div class="page-head">
         <div>
           @if (course(); as c) {
-            <p class="eyebrow">{{ c.subjectName }} · {{ c.schoolClassName }}</p>
+            <p class="eyebrow">
+              @if (classCourses().length > 1) {
+                {{ c.schoolClassName }}
+              } @else {
+                {{ c.subjectName }} · {{ c.schoolClassName }}
+              }
+            </p>
           }
           <h1>Noten</h1>
+          @if (classCourses().length > 1) {
+            <!-- Alle Lernfelder und Fächer der Klasse - ein Klick wechselt das Fach. -->
+            <div class="tabs course-tabs" role="tablist" aria-label="Lernfeld oder Fach wählen">
+              @for (c of classCourses(); track c.id) {
+                <button
+                  type="button"
+                  role="tab"
+                  [attr.aria-selected]="c.id === courseId()"
+                  [title]="c.subjectName"
+                  (click)="selectCourse(c.id)"
+                >
+                  {{ c.subjectShortName || c.subjectName }}
+                </button>
+              }
+            </div>
+          }
           <p class="muted small">
             Schriftlich in Prozent eintragen, die Note wird berechnet. Mündlich ist mit dem
             Durchschnitt der Mitarbeit im Quartal vorausgefüllt und kann überschrieben werden. Die
@@ -279,6 +301,11 @@ interface Row {
       border-bottom: 1px solid color-mix(in srgb, var(--text) 35%, transparent);
     }
 
+    .course-tabs {
+      margin-top: 0.6rem;
+      max-width: 100%;
+    }
+
     .num {
       text-align: center;
     }
@@ -371,6 +398,8 @@ export class QuarterGradesPage {
   readonly showScheme = signal(false);
   /** Die übrigen Kurse - auf sie lässt sich das Schema übertragen. */
   readonly otherCourses = signal<Course[]>([]);
+  /** Alle Lernfelder und Fächer der Klasse des gewählten Kurses - als Reiter. */
+  readonly classCourses = signal<Course[]>([]);
 
   readonly rows = computed<Row[]>(() => {
     const byKey = new Map<string, QuarterGrade>();
@@ -420,7 +449,26 @@ export class QuarterGradesPage {
     } catch (err) {
       this.toasts.error(err, 'Die Gewichtung konnte nicht geladen werden.');
     }
+    try {
+      const course = this.store.masterData.getCourse(id);
+      this.classCourses.set(
+        this.store.masterData
+          .getCourses()
+          .filter((c) => c.schoolClassId === course.schoolClassId)
+          .sort((a, b) =>
+            a.subjectShortName.localeCompare(b.subjectShortName, 'de', { numeric: true }),
+          ),
+      );
+    } catch {
+      this.classCourses.set([]);
+    }
     this.reload();
+  }
+
+  /** Wechselt auf ein anderes Lernfeld/Fach der Klasse. */
+  selectCourse(id: number): void {
+    this.showScheme.set(false);
+    this.active.select(id);
   }
 
   percentText(g: QuarterGrade | null): string {
