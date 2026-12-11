@@ -330,11 +330,13 @@
   }
 }
 
-/* Auf sehr schmalen Plätzen weicht das Foto dem Namen. */
+/* Auf sehr schmalen Plätzen weicht das Foto dem Namen.
+   Das Foto bleibt immer in der Kachel: höchstens so breit wie sie, stets quadratisch. */
 .student .avatar {
   display: none;
-  width: 2.4rem;
-  height: 2.4rem;
+  width: min(2.2rem, 100%);
+  height: auto;
+  aspect-ratio: 1;
   font-size: 0.8rem;
 }
 
@@ -509,8 +511,7 @@
   }
 
   .student .avatar {
-    width: 3.2rem;
-    height: 3.2rem;
+    width: min(2.9rem, 100%);
     font-size: 1rem;
   }
 
@@ -526,8 +527,7 @@
   }
 
   .student .avatar {
-    width: 4rem;
-    height: 4rem;
+    width: min(3.6rem, 100%);
     font-size: 1.3rem;
   }
 

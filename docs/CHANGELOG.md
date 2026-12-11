@@ -8,6 +8,12 @@ Kategorien: **Neu** · **Geändert** · **Behoben**
 
 ---
 
+## 11.12.2026
+
+**Behoben**
+- **Schülerfotos im Sitzplan:** Fotos bleiben jetzt immer innerhalb der Kachel
+  und werden passend verkleinert, auch auf iPad/Safari. Der Name bleibt lesbar.
+
 ## 20.11.2026
 
 **Geändert**

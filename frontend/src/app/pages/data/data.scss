@@ -117,6 +117,8 @@ td.grow {
   cursor: pointer;
   font-size: 0.95rem;
   color: var(--accent-text);
+  /* Sonst schneidet der Kreis den Fokusrahmen ab; das Foto ist selbst rund. */
+  clip-path: none;
 
   input[type='file'] {
     position: absolute;
